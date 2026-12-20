@@ -122,14 +122,18 @@ pacchetto_binario() {
 # Un pacchetto broadcast richiede un socket con l'opzione "broadcast" attiva:
 # usiamo socat o python3 se ci sono, altrimenti /dev/udp di bash.
 invia_pacchetto() {
-    command -v python3 >/dev/null 2>&1; then
-            pacchetto_binario | python3 -c '
-    import socket, sys
-    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-    s.sendto(sys.stdin.buffer.read(), (sys.argv[1], int(sys.argv[2])))
-    s.close()
-    ' "$BROADCAST" "$PORTA"
+    if command -v python3 >/dev/null 2>&1; then
+        pacchetto_binario | python3 -c '
+import socket, sys
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+s.sendto(sys.stdin.buffer.read(), (sys.argv[1], int(sys.argv[2])))
+s.close()
+' "$BROADCAST" "$PORTA"
+    else
+        errore "Errore: serve python3 per inviare il pacchetto."
+        return 1
+    fi
 }
 
 echo "Invio del magic packet per il MAC $mac_visualizzato ..."
